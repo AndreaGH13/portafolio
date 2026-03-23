@@ -1,0 +1,390 @@
+<!DOCTYPE html>  
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portafolio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --bg-gradient: linear-gradient(135deg, #eef2f7, #dbe4f3);
+  --primary: #7b8cff;
+  --glass: rgba(255,255,255,0.5);
+  --glass-strong: rgba(255,255,255,0.85);
+  --text-main: #2a2a2a;
+  --shadow: 0 20px 45px rgba(120,140,255,0.15);
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  font-family:'Quicksand', sans-serif;
+
+  background:
+    radial-gradient(circle at 15% 20%, rgba(123,140,255,0.35), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(168,139,255,0.35), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(109,213,237,0.25), transparent 40%),
+    var(--bg-gradient);
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+
+  min-height:100vh;
+}
+
+.container{
+  width:90%;
+  max-width:1400px;
+  text-align:center;
+  margin-top:15px;
+}
+
+h1{
+  font-size:40px;
+  font-weight:700;
+  margin-bottom:40px;
+  color:var(--text-main);
+}
+
+.project-title{
+  font-size:32px;
+  font-weight:700;
+  text-align:center;
+  padding:20px 10px;
+  color:var(--text-main);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:50px;
+}
+
+.card{
+  height:340px;
+  border-radius:28px;
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+
+  background:var(--glass);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,0.4);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  transition:.3s;
+  box-shadow:var(--shadow);
+}
+
+.card-title{
+  font-size:34px;
+  font-weight:600;
+  color:var(--text-main);
+  z-index:2;
+  transition:.3s;
+}
+
+.card-image{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:.35s;
+}
+
+.card-image img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.card-image::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+}
+
+.card:hover{
+  transform:translateY(-6px) scale(1.02);
+}
+
+.card:hover .card-image{
+  opacity:1;
+}
+
+.card:hover .card-title{
+  opacity:0;
+}
+
+footer{
+  margin-top:35px;
+  margin-bottom:10px;
+  font-size:18px;
+  font-weight:600;
+  color:var(--text-main);
+  opacity:0.85;
+}
+
+#viewer{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:white;
+  z-index:1000;
+}
+
+.topbar{
+  height:60px;
+  display:flex;
+  align-items:center;
+  padding:0 20px;
+}
+
+button{
+  font-family:'Quicksand', sans-serif;
+  padding:10px 16px;
+  border:none;
+  border-radius:12px;
+  background:var(--primary);
+  color:white;
+  cursor:pointer;
+}
+
+#content{
+  height:calc(100% - 60px);
+}
+
+iframe{
+  width:100%;
+  height:100%;
+  border:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Diseño Multimedia</h1>
+
+<div class="grid">
+
+<div class="card" onclick="openIframe('https://new-employee-onboarding.netlify.app/')">
+  <div class="card-title">Onboarding</div>
+  <div class="card-image"><img src="portada-onboarding.png"></div>
+</div>
+
+<div class="card" onclick="openMenu('menu5')">
+  <div class="card-title">IA en las Artes Visuales</div>
+  <div class="card-image"><img src="gran-IA-arts.jpg"></div>
+</div>
+
+<div class="card" onclick="openCNC()">
+  <div class="card-title">CNC</div>
+  <div class="card-image"><img src="cnc.gif"></div>
+</div>
+
+<div class="card" onclick="openMenu('menu3')">
+  <div class="card-title">Otros proyectos</div>
+  <div class="card-image"><img src="nanotec-avan-portada-gran.jpg"></div>
+</div>
+
+</div>
+
+<footer>Desarrollado por: Andrea Garavito</footer>
+
+</div>
+
+<div id="viewer">
+
+<div class="topbar">
+<button onclick="goMain()">← Menú principal</button>
+<button id="btnBack" onclick="goBack()" style="display:none;">← Volver</button>
+</div>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+let historyStack=[];
+
+let iaSlides=[
+"https://ia-arte-visual-slide001.netlify.app/",
+"https://ia-arte-visual-slide002.netlify.app/",
+"https://ia-arte-visual-slide003.netlify.app/",
+"https://ia-arte-visual-slide004.netlify.app/",
+"https://ia-arte-visual-slide005.netlify.app/"
+];
+
+let currentSlide=0;
+
+let otrosSlides=[
+  {url:"https://aida-robot-artista.netlify.app/", title:"AIDA Robot Artista"},
+  {url:"https://nanotec-alim.netlify.app/", title:"Nanotecnología en alimentos y textiles"},
+  {url:"https://nanotec-medicine.netlify.app/", title:"Nanotecnología en medicina"}
+];
+
+let currentOtros=0;
+
+function openIframe(url){
+  viewer.style.display="block";
+  content.innerHTML=`<iframe src="${url}"></iframe>`;
+}
+
+function openCNC(){
+  viewer.style.display="block";
+  historyStack=[];
+
+  content.innerHTML=`
+    <div style="width:100%; height:100%; display:flex; flex-direction:column; position:relative;">
+      
+      <div id="cncNote" style="
+        position:absolute;
+        top:20px;
+        left:50%;
+        transform:translateX(-50%);
+        background:rgba(255,255,255,0.95);
+        backdrop-filter:blur(10px);
+        padding:16px 22px;
+        border-radius:14px;
+        box-shadow:0 10px 25px rgba(0,0,0,0.1);
+        font-size:14px;
+        max-width:450px;
+        width:90%;
+        text-align:center;
+        z-index:10;
+        line-height:1.5;
+      ">
+
+        <div onclick="document.getElementById('cncNote').style.display='none'" style="
+          position:absolute;
+          top:8px;
+          right:10px;
+          font-weight:700;
+          cursor:pointer;
+          font-size:16px;
+        ">✕</div>
+
+        <strong style="display:block; margin-bottom:6px;">💡 Cómo interactuar</strong>
+        Usa el mouse para explorar la escena en 3D (clic y arrastra para girar, scroll para acercar o alejar).<br>
+        Cambia entre las animaciones desde la barra inferior del visor.
+
+      </div>
+
+      <div style="flex:1;">
+        <iframe src="https://sketchfab.com/models/ed05881bd3474ce6857ee17e0c667687/embed?ui_infos=0&ui_watermark=0"></iframe>
+      </div>
+
+      <div style="padding:20px; text-align:center;">
+        <button onclick="openCNCInfo()">Ver infografía complementaria</button>
+      </div>
+
+    </div>
+  `;
+}
+
+function openCNCInfo(){
+  historyStack.push(content.innerHTML);
+  content.innerHTML=`<iframe src="https://inf-pragramacion-cnc.netlify.app/"></iframe>`;
+  btnBack.style.display="block";
+}
+
+function openIASlides(){
+  viewer.style.display="block";
+  currentSlide=0;
+  renderSlide();
+}
+
+function renderSlide(){
+  content.innerHTML=`
+    <div style="width:100%; height:100%; display:flex; flex-direction:column;">
+      <div style="flex:1;">
+        <iframe src="${iaSlides[currentSlide]}"></iframe>
+      </div>
+      <div style="padding:15px; display:flex; justify-content:center; gap:10px;">
+        <button onclick="prevSlide()">← Anterior</button>
+        <button onclick="nextSlide()">Siguiente →</button>
+      </div>
+    </div>
+  `;
+}
+
+function nextSlide(){
+  if(currentSlide<iaSlides.length-1){
+    currentSlide++;
+    renderSlide();
+  }
+}
+
+function prevSlide(){
+  if(currentSlide>0){
+    currentSlide--;
+    renderSlide();
+  }
+}
+
+function openOtros(){
+  viewer.style.display="block";
+  currentOtros=0;
+  renderOtros();
+}
+
+function renderOtros(){
+  content.innerHTML=`
+    <div style="width:100%; height:100%; display:flex; flex-direction:column;">
+      <div class="project-title">${otrosSlides[currentOtros].title}</div>
+      <div style="flex:1;">
+        <iframe src="${otrosSlides[currentOtros].url}"></iframe>
+      </div>
+      <div style="padding:15px; display:flex; justify-content:center; gap:10px;">
+        <button onclick="prevOtros()">← Anterior</button>
+        <button onclick="nextOtros()">Siguiente →</button>
+      </div>
+    </div>
+  `;
+}
+
+function nextOtros(){
+  if(currentOtros<otrosSlides.length-1){
+    currentOtros++;
+    renderOtros();
+  }
+}
+
+function prevOtros(){
+  if(currentOtros>0){
+    currentOtros--;
+    renderOtros();
+  }
+}
+
+function openMenu(type){
+  if(type==="menu5"){ openIASlides(); }
+  if(type==="menu3"){ openOtros(); }
+}
+
+function goBack(){
+  content.innerHTML=historyStack.pop();
+  btnBack.style.display="none";
+}
+
+function goMain(){
+  viewer.style.display="none";
+}
+
+</script>
+
+</body>
+</html>
